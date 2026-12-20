@@ -1,6 +1,7 @@
 pipeline {
     agent any
-     triggers {
+
+    triggers {
         pollSCM('H/5 * * * *')
     }
 
@@ -8,15 +9,14 @@ pipeline {
         nodejs 'NodeJS-22'
     }
 
-  environment {
+    environment {
         LD_LIBRARY_PATH = '/var/jenkins_home/lib'
-}
-
+    }
 
     stages {
         stage('Checkout') {
             steps {
-                echo 'Checking out React application from GitHub'
+                echo 'Checking out React application'
                 checkout scm
             }
         }
@@ -35,9 +35,7 @@ pipeline {
 
         stage('Production Build') {
             steps {
-                sh 'npm test -- --run --reporter=junit --outputFile=test-results.xml'
-    }
-}
+                sh 'npm run build'
             }
         }
     }
@@ -45,14 +43,13 @@ pipeline {
     post {
         always {
             echo 'Pipeline execution completed.'
-   junit testResults: 'test-results.xml', allowEmptyResults: true
-    }
         }
         success {
             echo 'All tests and build completed successfully!'
         }
         failure {
-            echo 'Pipeline failed. Check the console output.'
+            echo 'Pipeline failed. Check console output.'
         }
     }
 }
+   
