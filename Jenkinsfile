@@ -14,8 +14,10 @@ pipeline {
     }
 
     stages {
+
         stage('Checkout') {
             steps {
+                echo 'Checking out React application'
                 checkout scm
             }
         }
@@ -28,7 +30,10 @@ pipeline {
 
         stage('Automated Tests') {
             steps {
-                sh 'npm test -- --run'
+                sh '''
+                    mkdir -p test-results
+                    npm test -- --run --reporter=default --reporter=junit --outputFile=test-results/junit.xml
+                '''
             }
         }
 
@@ -109,6 +114,21 @@ EOF
 
                     ./kubectl logs "$POD"
 
+                    echo "Docker image pushed successfully."
+
+                    echo "Deploying React application to Kubernetes..."
+
+                    ./kubectl apply -f k8s/deployment.yaml
+                    ./kubectl apply -f k8s/service.yaml
+
+                    ./kubectl set image deployment/react-frontend \
+                    react-frontend=r0m43/react-frontend:${BUILD_NUMBER}
+
+                    ./kubectl rollout status deployment/react-frontend \
+                    --timeout=180s
+
+                    echo "React application deployed successfully."
+
                     ./kubectl delete pod "$POD" --wait=false
                 '''
             }
@@ -117,13 +137,19 @@ EOF
 
     post {
         always {
+            junit allowEmptyResults: true,
+                  testResults: 'test-results/junit.xml'
+
             echo 'Pipeline execution completed.'
         }
+
         success {
-            echo 'Tests, build and Docker image push completed!'
+            echo 'Tests, production build, Docker push and Kubernetes deployment completed successfully!'
         }
+
         failure {
             echo 'Pipeline failed. Check console output.'
         }
     }
 }
+
