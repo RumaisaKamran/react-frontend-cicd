@@ -5,6 +5,11 @@ pipeline {
         nodejs 'NodeJS-22'
     }
 
+  environment {
+        LD_LIBRARY_PATH = '/var/jenkins_home/lib'
+}
+
+
     stages {
         stage('Checkout') {
             steps {
