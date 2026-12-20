@@ -1,5 +1,8 @@
 pipeline {
     agent any
+     triggers {
+        pollSCM('H/5 * * * *')
+    }
 
     tools {
         nodejs 'NodeJS-22'
