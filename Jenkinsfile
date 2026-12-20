@@ -32,7 +32,9 @@ pipeline {
 
         stage('Production Build') {
             steps {
-                sh 'npm run build'
+                sh 'npm test -- --run --reporter=junit --outputFile=test-results.xml'
+    }
+}
             }
         }
     }
@@ -40,6 +42,8 @@ pipeline {
     post {
         always {
             echo 'Pipeline execution completed.'
+   junit testResults: 'test-results.xml', allowEmptyResults: true
+    }
         }
         success {
             echo 'All tests and build completed successfully!'
